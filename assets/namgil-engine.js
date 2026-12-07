@@ -52,7 +52,7 @@ function parseRules(t){
 function smallTalk(t){
  if(/^(안녕|하이|ㅎㅇ|헬로|반가)/.test(t))return {intent:'greet',reply:'안녕하세요! 반가워요. 나이, 사는 곳, 요즘 하는 일을 알려 주면 받을 수 있는 정책을 찾아 드릴게요.'};
  if(/고마|감사|땡큐|ㄱㅅ/.test(t))return {intent:'thanks',reply:'천만에요! 더 궁금한 게 있으면 언제든 물어봐 주세요.'};
- if(/누구|뭐 ?하는|뭘 ?할 ?수|어떻게 ?써|사용법/.test(t))return {intent:'ask_service',reply:'저는 남구 청년정책 길 안내원 남길이예요. 내 상황을 말해 주면 국가·대구시·남구 정책 중 받을 수 있는 걸 근거와 함께 찾아 드려요.'};
+ if(/누구|뭐 ?하는|뭘 ?할 ?수|어떻게 ?써|사용법/.test(t))return {intent:'ask_service',reply:'저는 남구 청년정책 길 안내원 디딤이에요. 내 상황을 말해 주면 국가·대구시·남구 정책 중 받을 수 있는 걸 근거와 함께 찾아 드려요.'};
  if(/ㅋㅋ|ㅎㅎ|힘들|피곤|심심|막막/.test(t))return {intent:'smalltalk',reply:'그 마음 알 것 같아요. 제가 도울 수 있는 건 받을 수 있는 정책을 찾아 드리는 거예요. 같이 찾아볼까요?'};
  const pol=P.find(p=>t.includes(p.name.replace(/ 지원$/,''))||p.name.split(' ').some(w=>w.length>2&&t.includes(w)));
  if(pol&&/\?|뭐|알려|어때|언제|얼마|어떻게/.test(t))return {intent:'ask_policy',reply:`${pol.name}에서 받을 수 있는 것은 ${pol.amt}${COP(pol.amt)}. 신청 시기: ${pol.when[1]}. 내 조건을 알려 주면 받을 수 있는지도 확인해 드릴게요.`};
