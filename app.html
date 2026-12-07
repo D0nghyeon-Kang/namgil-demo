@@ -96,6 +96,17 @@ button{font-family:inherit}
 .pol__src{font-size:12px;color:var(--navy);text-underline-offset:2px}
 .pol__bell{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--lime);color:var(--navy);font-size:13px;font-weight:700;cursor:pointer}
 .pol__bell:disabled{background:var(--soft);color:var(--muted);cursor:default}
+.pol__score{margin-left:auto;font-weight:600;color:var(--muted)}
+.pol__facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:2px 0 0;font-size:13px;line-height:1.5;padding:10px 12px;background:var(--bg);border-radius:10px}
+.pol__facts dt{color:var(--muted);font-weight:600}
+.pol__facts dd{margin:0}
+.pol__hint{color:var(--muted)}
+.pol__warn{margin:0;font-size:13px;color:#8a4b00;background:#fdf3e2;border-radius:8px;padding:8px 10px}
+.pol__ask{min-height:36px;padding:0 14px;border:1px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);font-size:13px;font-weight:700;cursor:pointer}
+.pol__ask:hover{background:var(--soft)}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.share button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#fee500;color:#191919;font-size:14px;font-weight:700;cursor:pointer}
+.share button.alt{background:var(--soft);color:var(--navy)}
 details.more{border-radius:12px}
 details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:6px 2px;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
@@ -174,25 +185,25 @@ form.ask button:active{transform:scale(.97)}
 // 자격 판정은 규칙이 한다. AI 연결점(window.NAMGIL_AI)을 두면 말 이해만 AI가 맡고, 없으면 규칙 파서로 동작한다.
 const CHECKED='2026-12-07';
 const P=[
- {name:'남구 청년 중개보수·이사비 지원',lv:'남구',c:[['age',18,39],['move'],['home'],['inc',150]],
+ {name:'남구 청년 중개보수·이사비 지원',amt:'최대 30만원 (중개보수·입주청소비)',docs:'임대차계약서, 중개보수·청소비 영수증, 주민등록등본',warn:'대구청년 부동산 중개수수료 지원과 함께 받을 수 있는지 확인 필요',org:'남구청년센터',lv:'남구',c:[['age',18,39],['move'],['home'],['inc',150]],
   when:['soon','2027년 시행 · 매월 선착순'],basis:'남구로 새로 전입하는 18~39세 무주택 청년 세대주, 기준중위소득 150% 이하. 중개보수·입주청소비 최대 30만원.',
   src:['프레시안 2026.11.30','https://www.pressian.com/pages/articles/2026113011533758442']},
- {name:'남구 청년임대주택',lv:'남구',c:[['age',18,39],['home'],['work',['재직','알바','창업']]],
+ {name:'남구 청년임대주택',amt:'시세보다 낮은 임대료 (금액 미정)',docs:'모집 공고에서 안내 예정',warn:'',org:'남구청년센터',lv:'남구',c:[['age',18,39],['home'],['work',['재직','알바','창업']]],
   when:['soon','2027년 상반기 8호 개소 · 조례 제정 후 모집'],basis:'18~39세 무주택 근로청년 세대주 가구. 근로·사업소득이 있어야 함. 임대료는 시세보다 낮게.',
   src:['프레시안 2026.11.30','https://www.pressian.com/pages/articles/2026113011533758442']},
- {name:'대구청년 부동산 중개수수료 지원',lv:'대구시',c:[['age',19,39],['move'],['home'],['inc',150]],
+ {name:'대구청년 부동산 중개수수료 지원',amt:'최대 30만원, 생애 1회',docs:'임대차계약서, 중개보수 영수증, 주민등록등본',warn:'남구 청년 중개보수·이사비 지원과 함께 받을 수 있는지 확인 필요',org:'대구청년센터',lv:'대구시',c:[['age',19,39],['move'],['home'],['inc',150]],
   when:['next','2026년 접수(4.1~11.30) 마감 · 다음 공고 알림'],basis:'2026년 이후 대구로 전입한 무주택 청년, 청년가구 중위소득 150% 이하. 1인 최대 30만원, 생애 1회. 남구 지원과 중복 여부는 확인 필요.',
   src:['opcl 정책 정보','https://opcl.kr/policy-details/DbXOzqEBGedfapFaKM7j/']},
- {name:'청년월세 지원',lv:'국가',c:[['age',19,34],['rent'],['inc',60]],
+ {name:'청년월세 지원',amt:'월 최대 20만원, 최대 24개월',docs:'임대차계약서, 최근 3개월 월세 이체 내역, 가족관계증명서',warn:'',org:'복지로·주소지 행정복지센터',lv:'국가',c:[['age',19,34],['rent'],['inc',60]],
   when:['open','2026년부터 연중 신청'],basis:'부모와 따로 사는 무주택 청년, 청년가구 중위소득 60%·원가구 100% 이하. 월 최대 20만원, 최대 24개월.',
   src:['전주시 청년월세 FAQ(전국 공통 기준)','https://jeonju.go.kr/youth2/download/faq.pdf']},
- {name:'청년내일저축계좌',lv:'국가',c:[['age',15,39],['work',['재직','알바','창업']],['inc',50]],
+ {name:'청년내일저축계좌',amt:'정부가 월 30만원 적립 (본인 월 10만원 저축)',docs:'근로·사업소득 증빙, 신분증 (복지로 신청)',warn:'',org:'복지로·보건복지상담센터 129',lv:'국가',c:[['age',15,39],['work',['재직','알바','창업']],['inc',50]],
   when:['next','2026년 모집(5.4~5.20) 마감 · 연 1회 모집'],basis:'근로·사업소득이 있는 15~39세, 가구 소득인정액 중위소득 50% 이하. 월 10만원 저축 시 정부가 월 30만원 적립.',
   src:['정책브리핑 2026','https://m.korea.kr/news/reporterView.do?newsId=148964255']},
- {name:'남구다운 청년 창업 지원',lv:'남구',c:[['age',18,39],['work',['창업']]],
+ {name:'남구다운 청년 창업 지원',amt:'사업화 자금 최대 2,000만원 (자부담 5% 이상)',docs:'사업 참여 신청서, 사업계획서 (공고문 참조)',warn:'',org:'남구청년센터',lv:'남구',c:[['age',18,39],['work',['창업']]],
   when:['next','2026년 접수(10.2~11.12) 마감 · 다음 공고 알림'],basis:'남구에서 창업하려는 청년 예비창업자(팀). 재직 중인 청년은 예비창업 유형에서 제외. 사업화 자금 최대 2,000만원.',
   src:['벤처스퀘어 공고 2026.10','https://www.venturesquare.net/announcement/1119312']},
- {name:'대구 청년카페 취트키',lv:'대구시',c:[['age',15,39],['work',['구직','알바']]],
+ {name:'대구 청년카페 취트키',amt:'무료 프로그램',docs:'온라인 신청 후 상담',warn:'',org:'대구청년센터',lv:'대구시',c:[['age',15,39],['work',['구직','알바']]],
   when:['next','2027년 모집 공고 확인 필요'],basis:'15~39세 미취업 청년 대상 진로상담·멘토링·취업 프로그램. 35~39세는 정원의 30% 안에서 참여.',
   src:['쿠키뉴스 2026.4.6','https://www.kukinews.com/article/view/kuk202604060027']}
 ];
@@ -264,7 +275,7 @@ function check(p){let st='ok';const r=[];
  return {st,r}}
 const LAB={ok:'자격 맞음',q:'확인 필요',no:'해당 없음'},WHEN={open:'지금 신청 가능',soon:'곧 시작',next:'다음 공고 대기'},MARK={y:'✓',n:'✕',q:'?'};
 function card(x){const [w,wt]=x.p.when;
- return `<article class="pol pol--${x.st}"><div class="pol__top"><span class="pol__st">${LAB[x.st]}</span><span class="pol__lv">${x.p.lv}</span></div><h3 class="pol__name">${x.p.name}</h3><span class="when when--${w}">${WHEN[w]} · ${wt}</span><ul class="conds">${x.r.map(([v,l])=>`<li class="${v}">${MARK[v]} ${l}</li>`).join('')}</ul><p class="pol__why">${x.p.basis}</p><div class="pol__foot"><a class="pol__src" href="${x.p.src[1]}" target="_blank" rel="noopener">출처 ${x.p.src[0]} · ${CHECKED} 확인</a>${w!=='open'&&x.st!=='no'?'<button type="button" class="pol__bell">공고 나오면 알림 받기</button>':''}</div></article>`}
+ return `<article class="pol pol--${x.st}"><div class="pol__top"><span class="pol__st">${LAB[x.st]}</span><span class="pol__lv">${x.p.lv}</span><span class="pol__score">조건 ${x.r.length}개 중 ${x.r.filter(([v])=>v==='y').length}개 충족</span></div><h3 class="pol__name">${x.p.name}</h3><span class="when when--${w}">${WHEN[w]} · ${wt}</span><ul class="conds">${x.r.map(([v,l])=>`<li class="${v}">${MARK[v]} ${l}</li>`).join('')}</ul><dl class="pol__facts"><dt>받을 수 있는 것</dt><dd>${x.p.amt}</dd><dt>준비 서류</dt><dd>${x.p.docs}<span class="pol__hint"> · 공고에서 최종 확인</span></dd></dl>${x.p.warn?`<p class="pol__warn">⚠ ${x.p.warn}</p>`:''}<p class="pol__why">${x.p.basis}</p><div class="pol__foot"><a class="pol__src" href="${x.p.src[1]}" target="_blank" rel="noopener">출처 ${x.p.src[0]} · ${CHECKED} 확인</a>${w!=='open'&&x.st!=='no'?'<button type="button" class="pol__bell">공고 나오면 알림 받기</button>':''}${x.st==='q'?`<button type="button" class="pol__ask" data-name="${x.p.name}">${x.p.org}에 물어보기</button>`:''}</div></article>`}
 
 const ASK=[
  ['age','몇 살인지 알려 줄래요? 정책마다 나이 기준이 달라서요.',['24살','29살','35살']],
@@ -285,7 +296,7 @@ async function next(){
  if(now.length)t+=`<br>지금 바로 신청할 수 있는 건 <b>${now.map(x=>x.p.name).join(', ')}</b>${now.some(x=>x.st==='q')?'(조건 확인 후)':''}이에요.`;
  else t+='<br>지금 접수 중인 건 없지만, 공고가 나오면 제가 알려 드릴게요.';
  if(S.move){const mv=[...ok,...qq].filter(x=>x.p.c.some(c=>c[0]==='move')).map(x=>x.p.name);if(mv.length)t+=`<br>남구로 이사 오면 <b>${mv.join(', ')}</b>도 챙겨 보세요.`}
- bot(`<div class="bub">${t}</div><div class="cards">${ok.length?'<p class="group">자격 맞음</p>'+ok.map(card).join(''):''}${qq.length?'<p class="group">확인 필요</p>'+qq.map(card).join(''):''}${no.length?`<details class="more"><summary>해당 없는 정책 ${no.length}개 보기</summary><div class="cards">${no.map(card).join('')}</div></details>`:''}</div>`);
+ bot(`<div class="bub">${t}</div><div class="cards">${ok.length?'<p class="group">자격 맞음</p>'+ok.map(card).join(''):''}${qq.length?'<p class="group">확인 필요</p>'+qq.map(card).join(''):''}${no.length?`<details class="more"><summary>해당 없는 정책 ${no.length}개 보기</summary><div class="cards">${no.map(card).join('')}</div></details>`:''}</div><div class="share"><button type="button" data-share>결과 공유하기 (카카오톡 등)</button><button type="button" class="alt" data-copy>링크 복사</button></div>`);
  chips(['상담사에게 확인받기','조건 바꿔 보기','처음부터 다시']);
 }
 async function reset(){for(const k in S)S[k]=null;renderFacts();$('log').querySelectorAll('.msg').forEach(e=>e.remove());pose('hi','손을 흔드는 남길이');
@@ -311,7 +322,11 @@ async function send(t){
 $('ask').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value;$('q').value='';send(v)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)send(b.textContent)});
 document.querySelector('[data-reset]').addEventListener('click',()=>send('처음부터 다시'));
-$('log').addEventListener('click',e=>{const b=e.target.closest('.pol__bell');if(!b)return;b.textContent='알림 신청됨 · 카카오톡으로 알려 드려요';b.disabled=true;pose('bell','종을 울리는 남길이')});
+function shareText(){const rs=P.map(p=>({p,...check(p)}));const ok=rs.filter(x=>x.st==='ok').map(x=>'· '+x.p.name),qq=rs.filter(x=>x.st==='q').map(x=>'· '+x.p.name+' (확인 필요)');return '남길이가 찾아 준 내 청년정책\n'+[...ok,...qq].join('\n')+'\n\n나도 찾아보기: '+location.origin+location.pathname}
+async function doShare(copy){const t=shareText();try{if(!copy&&navigator.share){await navigator.share({title:'남길이가 찾아 준 내 청년정책',text:t});return}await navigator.clipboard.writeText(t);say('결과와 링크를 복사했어요. 카카오톡 대화방에 붙여 넣어 친구에게 보내 보세요.')}catch(e){if(e&&e.name!=='AbortError')say('공유가 안 됐어요. 주소창의 링크를 직접 복사해 주세요.')}}
+$('log').addEventListener('click',e=>{const sh=e.target.closest('[data-share],[data-copy]');if(sh){doShare(sh.hasAttribute('data-copy'));return}
+ const ask=e.target.closest('.pol__ask');if(ask){const p=P.find(x=>x.name===ask.dataset.name);const miss=check(p).r.filter(([v])=>v!=='y').map(([,l])=>l).join(', ');me(p.name+' 물어보고 싶어요');pose('guide','안내하는 남길이');const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28?a:b};say(`<b>${p.name}</b>${jo(p.name,'은','는')} <b>${p.org}</b>에서 확인해 드려요.<br>확인할 조건: ${miss}.<br>남구청년센터 상담사에게 지금까지 정리한 조건만 넘겨 함께 확인할 수도 있어요.`);chips(['상담사에게 확인받기','처음부터 다시']);return}
+ const b=e.target.closest('.pol__bell');if(!b)return;b.textContent='알림 신청됨 · 카카오톡으로 알려 드려요';b.disabled=true;pose('bell','종을 울리는 남길이')});
 renderFacts();reset();
 }
 </script>
