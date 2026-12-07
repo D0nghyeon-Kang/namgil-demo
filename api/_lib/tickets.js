@@ -29,7 +29,7 @@ function summarize(S) {
 function draftAnswer(S) {
   const rs = E.evaluate(S);
   const ok = rs.filter(x => x.st === 'ok'), q = rs.filter(x => x.st === 'q');
-  const lines = ['안녕하세요, 남구청년센터 상담사입니다. 디딤이 정리한 조건을 확인했어요.'];
+  const lines = ['안녕하세요, 남구청년센터 상담사입니다. 디딤이가 정리한 조건을 확인했어요.'];
   if (ok.length) lines.push('자격이 맞는 정책: ' + ok.map(x => `${x.p.name}(${x.p.when[1]})`).join(', ') + '.');
   if (q.length) lines.push('확인이 필요한 정책: ' + q.map(x => `${x.p.name} — ${x.r.filter(([v]) => v === 'q').map(([, l]) => l).join(', ')} 확인 필요`).join('; ') + '.');
   lines.push('궁금한 점은 남구청년센터로 편하게 물어 주세요.');
