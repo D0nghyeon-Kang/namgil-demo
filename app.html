@@ -154,7 +154,7 @@ form.ask button:active{transform:scale(.97)}
       <dl id="facts"></dl>
     </section>
     <button class="side__btn" type="button" data-reset>처음부터 다시</button>
-    <p class="side__fine">자격 판정은 공고 조건을 옮긴 규칙이 해요. 정책 자료는 2026-12-07에 보도·공고를 확인해 단순화했어요. 실제 신청 전에는 공고 원문을 확인해 주세요.</p>
+    <p class="side__fine">AI(Gemini)는 내 말을 조건으로 정리하는 일만 하고, 자격 판정은 공고 조건을 옮긴 규칙이 해요. AI가 연결된 화면에서는 입력한 문장이 Google Gemini로 전송돼요. 정책 자료는 2026-12-07에 보도·공고를 확인해 단순화했어요. 실제 신청 전에는 공고 원문을 확인해 주세요.</p>
   </aside>
 
   <main class="chat" id="main">
@@ -221,9 +221,14 @@ function parseRules(t){
  else if(/모름|모르|건너뛰/.test(t))o.income='?';
  return o;
 }
+// Vercel에 배포되면 /api/understand(Gemini)로 말을 이해하고, 연결이 안 되면 규칙 파서로 돌아간다.
+if(!window.NAMGIL_AI&&/\.vercel\.app$/.test(location.hostname))window.NAMGIL_AI='/api/understand';
+let aiOn=false;
 async function understand(t){
- if(window.NAMGIL_AI){try{const r=await fetch(window.NAMGIL_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,known:S})});if(r.ok)return await r.json()}catch(e){}}
- return parseRules(t);
+ const rules=parseRules(t);
+ if(window.NAMGIL_AI){try{const r=await fetch(window.NAMGIL_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  if(r.ok){const d=await r.json();if(!aiOn){aiOn=true;document.querySelector('.top__note').textContent='Gemini로 말을 이해해요 · 판정은 규칙 · 대화는 저장하지 않아요'}return {...rules,...(d.conditions||{})}}}catch(e){}}
+ return rules;
 }
 
 // 조건 패널
