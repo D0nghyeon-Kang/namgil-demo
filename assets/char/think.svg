@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280">
+  <ellipse cx="120" cy="262" rx="62" ry="8" fill="#0f1733" opacity=".08"/>
+  <!-- 발 -->
+  <rect x="82" y="232" width="30" height="24" rx="12" fill="#14214d"/>
+  <rect x="128" y="232" width="30" height="24" rx="12" fill="#14214d"/>
+  <path d="M62 150 Q36 160 40 186" fill="none" stroke="#14214d" stroke-width="18" stroke-linecap="round"/><path d="M178 150 Q196 150 168 168" fill="none" stroke="#14214d" stroke-width="18" stroke-linecap="round"/>
+  <!-- 몸: 둥근 길모퉁이 표지 -->
+  <rect x="54" y="70" width="132" height="172" rx="60" fill="#14214d"/>
+  <!-- 얼굴 -->
+  <ellipse cx="98" cy="128" rx="17" ry="19" fill="#ffffff"/><ellipse cx="142" cy="128" rx="17" ry="19" fill="#ffffff"/>
+  <circle cx="104" cy="124" r="8" fill="#0f1733"/><circle cx="148" cy="124" r="8" fill="#0f1733"/>
+  <circle cx="107" cy="120" r="3" fill="#ffffff"/><circle cx="151" cy="120" r="3" fill="#ffffff"/>
+  <path d="M108 152 Q120 154 132 152" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="78" cy="154" rx="7" ry="4.5" fill="#ff8f8f"/><ellipse cx="162" cy="154" rx="7" ry="4.5" fill="#ff8f8f"/>
+  <!-- 머리 위 도착 점 -->
+  <path d="M120 72 V52" stroke="#14214d" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="120" cy="40" r="16" fill="#c9f227"/>
+  <circle cx="214" cy="60" r="6" fill="#14214d" opacity=".35"/><circle cx="232" cy="40" r="8" fill="#14214d" opacity=".55"/><circle cx="256" cy="18" r="10" fill="#14214d" opacity=".8"/></svg>
