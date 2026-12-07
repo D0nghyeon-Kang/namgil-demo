@@ -304,7 +304,7 @@ async function send(t){
  Object.assign(S,o);renderFacts(changed);
  await typing();
  if(!changed.length){pose('think','생각하는 남길이');say('음, 그건 제가 가진 자료로는 확인되지 않아요. 지어내지 않고, 필요하면 담당 부서에 연결해 드릴게요.'+(ASK.some(([k])=>S[k]===null)?' 지금은 정책 찾는 데 필요한 것만 여쭤볼게요.':''));if(!ASK.some(([k])=>S[k]===null)){chips(['상담사에게 확인받기','조건 바꿔 보기','처음부터 다시']);return}await wait(300)}
- else if(ASK.some(([k])=>S[k]===null)){const got=[...new Set(changed.map(k=>(F.find(f=>f[0]===k)||F.find(f=>f[0]==='home'))[1]))].join(', ');say(`${got}${/[가-힣]$/.test(got)&&((got.charCodeAt(got.length-1)-44032)%28)?'은':'는'} 알았어요!`)}
+ else if(ASK.some(([k])=>S[k]===null)){const got=F.filter(([k])=>changed.includes(k)||(k==='home'&&changed.includes('rent'))).map(f=>f[1]).join(', ');say(`${got}${/[가-힣]$/.test(got)&&((got.charCodeAt(got.length-1)-44032)%28)?'은':'는'} 알았어요!`)}
  await next();
  } finally{busy=false}
 }
