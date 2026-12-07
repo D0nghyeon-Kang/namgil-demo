@@ -119,7 +119,7 @@ module.exports = async (req, res) => {
 
   const said = ai?.reply || small.reply || '';
   let prefix = '';
-  if (said && (!changed.length || intent !== 'info')) prefix = said;
+  if (said && (!changed.length || intent === 'smalltalk')) prefix = said;
   else if (changed.length) prefix = Object.keys(E.LABEL).filter(k => changed.includes(k) || (k === 'home' && changed.includes('rent'))).map(k => `${E.LABEL[k]}: ${E.factText(k, st.S)}`).join(' · ') + ' 알았어요!';
   else prefix = '음, 그건 제가 가진 자료로는 확인되지 않아요. 지어내지 않고, 필요하면 담당 부서에 연결해 드릴게요.';
 
