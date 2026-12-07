@@ -19,7 +19,7 @@ const reply = (outputs, quick) => ({ version: '2.0', template: { outputs: output
 const MENU = ['상담사에게 확인받기', '상담 답변 확인', '처음부터 다시'];
 const WELCOME = '안녕하세요, 남구 청년정책 길 안내원 남길이예요! 나이, 사는 곳, 요즘 하는 일을 편하게 말해 주면 받을 수 있는 정책을 근거와 함께 찾아 드릴게요.';
 const LAB = { ok: '자격 맞음', q: '확인 필요', no: '해당 없음' };
-const WHEN = { open: '지금 신청 가능', soon: '곧 시작', next: '2027년 신청 준비' };
+const WHEN = { open: '지금 신청 가능', soon: '곧 시작', next: '다음 기회' };
 
 function userKey(body) {
   const id = body?.userRequest?.user?.id || 'anon';
