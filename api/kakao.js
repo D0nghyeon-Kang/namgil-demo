@@ -19,7 +19,7 @@ const reply = (outputs, quick) => ({ version: '2.0', template: { outputs: output
 const MENU = ['상담사에게 확인받기', '상담 답변 확인', '처음부터 다시'];
 const WELCOME = '안녕하세요, 남구 청년정책 길 안내원 남길이예요! 나이, 사는 곳, 요즘 하는 일을 편하게 말해 주면 받을 수 있는 정책을 근거와 함께 찾아 드릴게요.';
 const LAB = { ok: '자격 맞음', q: '확인 필요', no: '해당 없음' };
-const WHEN = { open: '지금 신청 가능', soon: '곧 시작', next: '다음 공고 대기' };
+const WHEN = { open: '지금 신청 가능', soon: '곧 시작', next: '2027년 신청 준비' };
 
 function userKey(body) {
   const id = body?.userRequest?.user?.id || 'anon';
@@ -45,7 +45,7 @@ function results(S) {
   const ok = rs.filter(x => x.st === 'ok'), q = rs.filter(x => x.st === 'q');
   let head = `찾았어요! 자격이 맞는 정책 ${ok.length}개, 확인이 필요한 정책 ${q.length}개예요.`;
   const now = [...ok, ...q].filter(x => x.p.when[0] === 'open');
-  head += now.length ? `\n지금 신청할 수 있는 건 ${now.map(x => x.p.name).join(', ')}이에요.` : '\n지금 접수 중인 건 없지만, 공고가 나오면 알려 드릴게요.';
+  head += now.length ? `\n지금 신청할 수 있는 건 ${now.map(x => x.p.name).join(', ')}이에요.` : (ok.length + q.length ? `\n지금 접수 중인 건 없지만, 2027년에 신청할 수 있는 정책 ${ok.length + q.length}개를 미리 준비할 수 있어요.` : '\n지금 접수 중인 건 없지만, 새 공고가 나오면 알려 드릴게요.');
   if (S.move) {
     const mv = [...ok, ...q].filter(x => x.p.c.some(c => c[0] === 'move')).map(x => x.p.name);
     if (mv.length) head += `\n남구로 이사 오면 ${mv.join(', ')}도 챙겨 보세요.`;

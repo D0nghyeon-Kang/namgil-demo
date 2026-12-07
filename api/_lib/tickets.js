@@ -5,6 +5,8 @@ const E = require('../../assets/namgil-engine.js');
 const store = require('./store');
 
 const TTL = 60 * 60 * 24 * 30;
+// 상담 대기열 목록 키. 시험 중 만든 상담 건을 목록에서 빼려고 v2로 새로 시작(옛 건은 30일 뒤 자동 삭제).
+const LIST = 'tickets:v2';
 const KEYS = ['age', 'home', 'rent', 'work', 'move', 'income'];
 
 function cleanState(S) {
@@ -51,7 +53,7 @@ async function createTicket({ S, note, channel }) {
     answer: null
   };
   await store.setJSON('ticket:' + id, t, TTL);
-  await store.pushId('tickets', id);
+  await store.pushId(LIST, id);
   return t;
 }
 
@@ -70,7 +72,7 @@ async function answerTicket(id, text, by) {
 }
 
 async function listTickets(n = 50) {
-  const ids = await store.listIds('tickets', n);
+  const ids = await store.listIds(LIST, n);
   const out = [];
   for (const id of ids) { const t = await store.getJSON('ticket:' + id); if (t) out.push(t); }
   return out;
