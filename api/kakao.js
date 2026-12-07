@@ -35,7 +35,7 @@ function card(x) {
   ].join('\n');
   const buttons = [];
   if (x.p.apply) buttons.push({ action: 'webLink', label: cut(x.p.apply[0].replace(/\s*\(.*\)$/, ''), 14), webLinkUrl: x.p.apply[1] });
-  if (x.p.dl && x.p.dl[0]) buttons.push({ action: 'webLink', label: cut(x.p.dl[0][0] + ' 떼기', 14), webLinkUrl: x.p.dl[0][2] });
+  if (x.p.dl && x.p.dl[0]) buttons.push({ action: 'webLink', label: cut(x.p.dl[0][0] + ' 발급', 14), webLinkUrl: x.p.dl[0][2] });
   buttons.push({ action: 'webLink', label: '출처 보기', webLinkUrl: x.p.src[1] });
   return { title: cut(x.p.name, 40), description: cut(desc, 230), buttons: buttons.slice(0, 3) };
 }
@@ -45,7 +45,7 @@ function results(S) {
   const ok = rs.filter(x => x.st === 'ok'), q = rs.filter(x => x.st === 'q');
   let head = `찾았어요! 자격이 맞는 정책 ${ok.length}개, 확인이 필요한 정책 ${q.length}개예요.`;
   const now = [...ok, ...q].filter(x => x.p.when[0] === 'open');
-  head += now.length ? `\n지금 신청할 수 있는 건 ${now.map(x => x.p.name).join(', ')}이에요.` : (ok.length + q.length ? `\n지금 접수 중인 건 없지만, 2027년에 신청할 수 있는 정책 ${ok.length + q.length}개를 미리 준비할 수 있어요.` : '\n지금 접수 중인 건 없지만, 새 공고가 나오면 알려 드릴게요.');
+  head += now.length ? `\n지금 신청할 수 있는 건 ${now.map(x => x.p.name).join(', ')}${E.COP(now[now.length - 1].p.name)}.` : (ok.length + q.length ? `\n지금 접수 중인 건 없지만, 2027년에 신청할 수 있는 정책 ${ok.length + q.length}개를 미리 준비할 수 있어요.` : '\n지금 접수 중인 건 없지만, 새 공고가 나오면 알려 드릴게요.');
   if (S.move) {
     const mv = [...ok, ...q].filter(x => x.p.c.some(c => c[0] === 'move')).map(x => x.p.name);
     if (mv.length) head += `\n남구로 이사 오면 ${mv.join(', ')}도 챙겨 보세요.`;
@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
     if (!st.ticket) return res.json(reply([text('아직 접수한 상담이 없어요. 결과를 본 뒤 \'상담사에게 확인받기\'를 눌러 주세요.')], MENU));
     const t = await T.getTicket(st.ticket).catch(() => null);
     if (!t) return res.json(reply([text('상담 기록을 찾지 못했어요. 상담은 30일 동안 보관돼요.')], MENU));
-    if (t.status !== 'answered') return res.json(reply([text(`접수번호 ${t.id}는 아직 상담사가 확인 중이에요. 조금만 기다려 주세요.`)], MENU));
+    if (t.status !== 'answered') return res.json(reply([text(`접수번호 ${t.id} 상담은 아직 상담사가 확인 중이에요. 조금만 기다려 주세요.`)], MENU));
     return res.json(reply([text(`상담사 답변이 왔어요 (접수번호 ${t.id})\n\n${t.answer.text}`)], ['처음부터 다시']));
   }
   if (utter === '정책 계속 찾기' || utter === '결과 다시 보기') {

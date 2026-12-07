@@ -198,7 +198,7 @@ form.ask button:active{transform:scale(.97)}
 // 남길 앱: 남길이와 대화하며 정책을 찾는다.
 // 자격 판정은 규칙이 한다. AI 연결점(window.NAMGIL_AI)을 두면 말 이해만 AI가 맡고, 없으면 규칙 파서로 동작한다.
 const E=window.NamgilEngine;
-const {CHECKED,P,CRISIS,JO,parseRules,smallTalk,HOW,ASK,POLICY_CTX}=E;
+const {CHECKED,P,CRISIS,JO,COP,parseRules,smallTalk,HOW,ASK,POLICY_CTX}=E;
 const S={age:null,home:null,rent:null,work:null,move:null,income:null};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -237,7 +237,7 @@ function chips(a){$('chips').innerHTML='';for(const c of a){const b=document.cre
 const check=p=>E.checkWith(p,S);
 const LAB={ok:'자격 맞음',q:'확인 필요',no:'해당 없음'},WHEN={open:'지금 신청 가능',soon:'곧 시작',next:'다음 기회'},MARK={y:'✓',n:'✕',q:'?'};
 function card(x){const [w,wt]=x.p.when;
- return `<article class="pol pol--${x.st}"><div class="pol__top"><span class="pol__st">${LAB[x.st]}</span><span class="pol__lv">${x.p.lv}</span><span class="pol__score">조건 ${x.r.length}개 중 ${x.r.filter(([v])=>v==='y').length}개 충족</span></div><h3 class="pol__name">${x.p.name}</h3><span class="when when--${w}">${WHEN[w]} · ${wt}</span><ul class="conds">${x.r.map(([v,l])=>`<li class="${v}">${MARK[v]} ${l}</li>`).join('')}</ul><dl class="pol__facts"><dt>받을 수 있는 것</dt><dd>${x.p.amt}</dd><dt>준비 서류</dt><dd>${x.p.docs}<span class="pol__hint"> · 공고에서 최종 확인</span></dd></dl>${x.p.warn?`<p class="pol__warn">⚠ ${x.p.warn}</p>`:''}${x.st==='q'?`<div class="pol__check"><b>무엇을 확인하면 되나요?</b><ul>${x.r.filter(([v])=>v==='q').map(([,l,k,a])=>`<li>${HOW(k,a,x.p)}</li>`).join('')}</ul></div>`:''}<p class="pol__why">${x.p.basis}</p>${x.p.dl.length||x.p.apply?`<div class="pol__go"><a class="ext ext--main" href="${x.p.apply[1]}" target="_blank" rel="noopener">${x.p.apply[0]}<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>${x.p.dl.map(([d,s,u])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${d} 떼기 · ${s}<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>`).join('')}</div>`:''}<div class="pol__foot"><a class="pol__src" href="${x.p.src[1]}" target="_blank" rel="noopener">출처 ${x.p.src[0]} · ${CHECKED} 확인<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>${w!=='open'&&x.st!=='no'?'<button type="button" class="pol__bell">공고 나오면 알림 받기</button>':''}${x.st==='q'?`<button type="button" class="pol__ask" data-name="${x.p.name}">${x.p.org}에 물어보기</button>`:''}</div></article>`}
+ return `<article class="pol pol--${x.st}"><div class="pol__top"><span class="pol__st">${LAB[x.st]}</span><span class="pol__lv">${x.p.lv}</span><span class="pol__score">조건 ${x.r.length}개 중 ${x.r.filter(([v])=>v==='y').length}개 충족</span></div><h3 class="pol__name">${x.p.name}</h3><span class="when when--${w}">${WHEN[w]} · ${wt}</span><ul class="conds">${x.r.map(([v,l])=>`<li class="${v}">${MARK[v]} ${l}</li>`).join('')}</ul><dl class="pol__facts"><dt>받을 수 있는 것</dt><dd>${x.p.amt}</dd><dt>준비 서류</dt><dd>${x.p.docs}<span class="pol__hint"> · 공고에서 최종 확인</span></dd></dl>${x.p.warn?`<p class="pol__warn">⚠ ${x.p.warn}</p>`:''}${x.st==='q'?`<div class="pol__check"><b>무엇을 확인하면 되나요?</b><ul>${x.r.filter(([v])=>v==='q').map(([,l,k,a])=>`<li>${HOW(k,a,x.p)}</li>`).join('')}</ul></div>`:''}<p class="pol__why">${x.p.basis}</p>${x.p.dl.length||x.p.apply?`<div class="pol__go"><a class="ext ext--main" href="${x.p.apply[1]}" target="_blank" rel="noopener">${x.p.apply[0]}<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>${x.p.dl.map(([d,s,u])=>`<a class="ext" href="${u}" target="_blank" rel="noopener">${d} 발급 · ${s}<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>`).join('')}</div>`:''}<div class="pol__foot"><a class="pol__src" href="${x.p.src[1]}" target="_blank" rel="noopener">출처 ${x.p.src[0]} · ${CHECKED} 확인<span class="ext__ic" aria-hidden="true">↗</span><span class="sr">(새 창)</span></a>${w!=='open'&&x.st!=='no'?'<button type="button" class="pol__bell">공고 알림 받기</button>':''}${x.st==='q'?`<button type="button" class="pol__ask" data-name="${x.p.name}">${x.p.org}에 물어보기</button>`:''}</div></article>`}
 
 async function next(){
  const q=ASK.find(([k])=>S[k]===null);
@@ -249,14 +249,14 @@ async function next(){
  const ok=rs.filter(x=>x.st==='ok'),qq=rs.filter(x=>x.st==='q'),no=rs.filter(x=>x.st==='no');
  const now=[...ok,...qq].filter(x=>x.p.when[0]==='open');
  let t=`찾았어요! 자격이 맞는 정책 <b>${ok.length}개</b>, 확인이 필요한 정책 <b>${qq.length}개</b>예요.`;
- if(now.length)t+=`<br>지금 바로 신청할 수 있는 건 <b>${now.map(x=>x.p.name).join(', ')}</b>${now.some(x=>x.st==='q')?'(조건 확인 후)':''}이에요.`;
- else{const up=[...ok,...qq];if(up.length)t+=`<br>지금 접수 중인 건 없지만, <b>2027년에 신청할 수 있는 정책 ${up.length}개</b>를 미리 준비할 수 있어요. 카드의 <b>공고 나오면 알림 받기</b>를 눌러 두면 접수가 열릴 때 알려 드릴게요.`;else t+='<br>지금 접수 중인 건 없지만, 새 공고가 나오면 제가 알려 드릴게요.'}
+ if(now.length)t+=`<br>지금 바로 신청할 수 있는 건 <b>${now.map(x=>x.p.name).join(', ')}</b>${now.some(x=>x.st==='q')?'(조건 확인 후)':''}${COP(now.some(x=>x.st==='q')?'후':now[now.length-1].p.name)}.`;
+ else{const up=[...ok,...qq];if(up.length)t+=`<br>지금 접수 중인 건 없지만, <b>2027년에 신청할 수 있는 정책 ${up.length}개</b>를 미리 준비할 수 있어요. 카드의 <b>공고 알림 받기</b>를 눌러 두면 접수가 열릴 때 알려 드릴게요.`;else t+='<br>지금 접수 중인 건 없지만, 새 공고가 나오면 제가 알려 드릴게요.'}
  if(S.move){const mv=[...ok,...qq].filter(x=>x.p.c.some(c=>c[0]==='move')).map(x=>x.p.name);if(mv.length)t+=`<br>남구로 이사 오면 <b>${mv.join(', ')}</b>도 챙겨 보세요.`}
  bot(`<div class="bub">${t}</div><div class="cards">${ok.length?'<p class="group">자격 맞음</p>'+ok.map(card).join(''):''}${qq.length?'<p class="group">확인 필요</p>'+qq.map(card).join(''):''}${no.length?`<details class="more"><summary>해당 없는 정책 ${no.length}개 보기</summary><div class="cards">${no.map(card).join('')}</div></details>`:''}</div><div class="share"><button type="button" data-share>결과 공유하기 (카카오톡 등)</button><button type="button" class="alt" data-copy>링크 복사</button></div>`);
  chips(['상담사에게 확인받기','조건 바꿔 보기','처음부터 다시']);
 }
 async function reset(){lastAsk=null;for(const k in S)S[k]=null;renderFacts();$('log').querySelectorAll('.msg').forEach(e=>e.remove());pose('hi','손을 흔드는 남길이');
- say('안녕하세요, 저는 <b>남길이</b>예요! 남구 골목 모퉁이에서 청년들 길을 안내하고 있어요.<br>나이, 사는 곳, 요즘 하는 일을 편하게 말해 주면 받을 수 있는 정책을 근거와 함께 찾아 드릴게요.');
+ say('안녕하세요, 저는 <b>남길이</b>예요! 남구 골목 모퉁이에서 청년들에게 길을 안내하고 있어요.<br>나이, 사는 곳, 요즘 하는 일을 편하게 말해 주면 받을 수 있는 정책을 근거와 함께 찾아 드릴게요.');
  chips(['26살, 대명동 원룸 월세, 알바 중','31살, 남구로 이사 예정, 회사 다녀요','23살 부모님 집, 창업 준비 중'])}
 async function send(t){
  t=t.trim();if(!t||busy)return;busy=true;chips([]);
@@ -295,7 +295,7 @@ async function checkTicket(verbose){
  if(!ticket||!HANDOFF){if(verbose){say('아직 접수한 상담이 없어요. 결과를 본 뒤 \'상담사에게 확인받기\'를 눌러 주세요.');chips(['처음부터 다시'])}return}
  try{const r=await fetch(HANDOFF+'?id='+encodeURIComponent(ticket));if(!r.ok)throw 0;const d=await r.json();
   if(d.status==='answered'){clearInterval(poll);poll=null;pose('bell','종을 울리는 남길이');bot(`<div class="bub"><b>상담사 답변이 왔어요</b> · 접수번호 ${esc(d.id)}<div class="answer">${esc(d.answer.text).replace(/\n/g,'<br>')}</div></div>`);try{localStorage.removeItem('namgil.ticket')}catch(e){}ticket=null;chips(['처음부터 다시']);return}
-  if(verbose){say(`접수번호 <b>${esc(d.id)}</b>는 아직 상담사가 확인 중이에요. 답이 오면 바로 알려 드릴게요.`);chips(['상담 답변 확인','처음부터 다시'])}}
+  if(verbose){say(`접수번호 <b>${esc(d.id)}</b> 상담은 아직 상담사가 확인 중이에요. 답이 오면 바로 알려 드릴게요.`);chips(['상담 답변 확인','처음부터 다시'])}}
  catch(e){if(verbose)say('답변을 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요.')}}
 function startPoll(){if(poll)clearInterval(poll);poll=setInterval(()=>checkTicket(false),15000)}
 if(ticket&&HANDOFF){startPoll();setTimeout(()=>checkTicket(false),1500)}
@@ -306,7 +306,7 @@ function shareText(){const rs=P.map(p=>({p,...check(p)}));const ok=rs.filter(x=>
 async function doShare(copy){const t=shareText();try{if(!copy&&navigator.share){await navigator.share({title:'남길이가 찾아 준 내 청년정책',text:t});return}await navigator.clipboard.writeText(t);say('결과와 링크를 복사했어요. 카카오톡 대화방에 붙여 넣어 친구에게 보내 보세요.')}catch(e){if(e&&e.name!=='AbortError')say('공유가 안 됐어요. 주소창의 링크를 직접 복사해 주세요.')}}
 $('log').addEventListener('click',e=>{const sh=e.target.closest('[data-share],[data-copy]');if(sh){doShare(sh.hasAttribute('data-copy'));return}
  const ask=e.target.closest('.pol__ask');if(ask){const p=P.find(x=>x.name===ask.dataset.name);const miss=check(p).r.filter(([v])=>v!=='y').map(([,l])=>l).join(', ');me(p.name+' 물어보고 싶어요');pose('guide','안내하는 남길이');const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28?a:b};say(`<b>${p.name}</b>${jo(p.name,'은','는')} <b>${p.org}</b>에서 확인해 드려요.<br>확인할 조건: ${miss}.<br>남구청년센터 상담사에게 지금까지 정리한 조건만 넘겨 함께 확인할 수도 있어요.`);chips(['상담사에게 확인받기','처음부터 다시']);return}
- const b=e.target.closest('.pol__bell');if(!b)return;b.textContent='알림 신청됨 · 카카오톡으로 알려 드려요';b.disabled=true;pose('bell','종을 울리는 남길이')});
+ const b=e.target.closest('.pol__bell');if(!b)return;b.textContent='알림 신청됨 · 카카오톡 채널 연결 후 알려 드려요';b.disabled=true;pose('bell','종을 울리는 남길이')});
 renderFacts();reset();
 }
 </script>

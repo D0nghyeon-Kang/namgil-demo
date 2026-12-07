@@ -26,7 +26,11 @@ const P=[
   src:['쿠키뉴스 2026.4.6','https://www.kukinews.com/article/view/kuk202604060027']}
 ];
 const CRISIS=/죽고\s*싶|자살|사라지고\s*싶|살기\s*싫|그만\s*살/;
-const JO=w=>{const c=w.charCodeAt(w.length-1);return c>=44032&&c<=55203&&(c-44032)%28?'은':'는'};
+// 받침 여부: 끝의 괄호·공백은 건너뛰고, 숫자는 읽는 소리(영·일·삼·육·칠·팔)로 판단
+const HASB=w=>{const t=String(w).replace(/[\s)\]』」.,·]+$/,'');const ch=t.slice(-1),c=t.charCodeAt(t.length-1);
+ if(c>=44032&&c<=55203)return (c-44032)%28>0; if(/[0-9]/.test(ch))return '013678'.includes(ch); return false};
+const COP=w=>HASB(w)?'이에요':'예요';
+const JO=w=>HASB(w)?'은':'는';
 function parseRules(t){
  const o={};
  const m=t.match(/(\d{2})\s*(살|세)/);if(m)o.age=+m[1];
@@ -51,7 +55,7 @@ function smallTalk(t){
  if(/누구|뭐 ?하는|뭘 ?할 ?수|어떻게 ?써|사용법/.test(t))return {intent:'ask_service',reply:'저는 남구 청년정책 길 안내원 남길이예요. 내 상황을 말해 주면 국가·대구시·남구 정책 중 받을 수 있는 걸 근거와 함께 찾아 드려요.'};
  if(/ㅋㅋ|ㅎㅎ|힘들|피곤|심심|막막/.test(t))return {intent:'smalltalk',reply:'그 마음 알 것 같아요. 제가 도울 수 있는 건 받을 수 있는 정책을 찾아 드리는 거예요. 같이 찾아볼까요?'};
  const pol=P.find(p=>t.includes(p.name.replace(/ 지원$/,''))||p.name.split(' ').some(w=>w.length>2&&t.includes(w)));
- if(pol&&/\?|뭐|알려|어때|언제|얼마|어떻게/.test(t))return {intent:'ask_policy',reply:`${pol.name}${JO(pol.name)} ${pol.amt}예요. 신청 시기: ${pol.when[1]}. 내 조건을 알려 주면 받을 수 있는지도 확인해 드릴게요.`};
+ if(pol&&/\?|뭐|알려|어때|언제|얼마|어떻게/.test(t))return {intent:'ask_policy',reply:`${pol.name}에서 받을 수 있는 것은 ${pol.amt}${COP(pol.amt)}. 신청 시기: ${pol.when[1]}. 내 조건을 알려 주면 받을 수 있는지도 확인해 드릴게요.`};
  return {intent:'other',reply:''};
 }
 function HOW(k,a,p){
@@ -91,6 +95,6 @@ function factText(k,S){const v=S[k];if(v===null||v===undefined)return null;
  if(k==='income')return ({l50:'중위 50% 이하',m150:'중위 50~150%',high:'중위 150% 초과','?':'말하지 않음'})[v];}
 function emptyState(){return {age:null,home:null,rent:null,work:null,move:null,income:null}}
 const POLICY_CTX=()=>P.map(p=>`- ${p.name}(${p.lv}): ${p.basis} 받을 수 있는 것: ${p.amt}. 신청 시기: ${p.when[1]}. 준비 서류: ${p.docs}.`).join('\n');
-const API={CHECKED,P,CRISIS,JO,parseRules,smallTalk,HOW,ASK,checkWith,evaluate,nextAsk,LABEL,factText,emptyState,POLICY_CTX};
+const API={CHECKED,P,CRISIS,JO,COP,parseRules,smallTalk,HOW,ASK,checkWith,evaluate,nextAsk,LABEL,factText,emptyState,POLICY_CTX};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else root.NamgilEngine=API;
 })(typeof window!=='undefined'?window:globalThis);
