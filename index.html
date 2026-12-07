@@ -481,8 +481,9 @@ function next(){
  const rank={ok:0,q:1,no:2},wr={open:0,soon:1,next:2};
  const rs=P.map(p=>({p,...check(p)})).sort((a,b)=>rank[a.st]-rank[b.st]||wr[a.p.when[0]]-wr[b.p.when[0]]);
  const fit=rs.filter(x=>x.st!=='no');
- const now=fit.filter(x=>x.p.when[0]==='open'&&x.st==='ok').length;
- let head=`<b>자격이 맞는 정책 ${rs.filter(x=>x.st==='ok').length}개, 확인이 필요한 정책 ${rs.filter(x=>x.st==='q').length}개</b>예요. 그중 지금 바로 신청할 수 있는 건 ${now}개예요.`;
+ const now=fit.filter(x=>x.p.when[0]==='open'&&x.st==='ok'),nowQ=fit.filter(x=>x.p.when[0]==='open'&&x.st==='q');
+ let head=`<b>자격이 맞는 정책 ${rs.filter(x=>x.st==='ok').length}개, 확인이 필요한 정책 ${rs.filter(x=>x.st==='q').length}개</b>예요. `;
+ head+=now.length?`지금 바로 신청할 수 있는 것: ${now.map(x=>x.p.name).join(', ')}.`:nowQ.length?`조건만 확인되면 지금 신청할 수 있는 것: ${nowQ.map(x=>x.p.name).join(', ')}.`:'지금 접수 중인 것은 없어요. 공고가 나오면 알려 드릴게요.';
  if(S.move){const mv=fit.filter(x=>x.p.c.some(c=>c[0]==='move')).map(x=>x.p.name);if(mv.length)head+=`<br>남구로 이사 오면 새로 챙길 수 있는 것: ${mv.join(', ')}.`}
  say('<span>'+head+'</span>'+rs.map(card).join(''));
  chips(['상담사에게 확인받기','처음부터 다시']);
