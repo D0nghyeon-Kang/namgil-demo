@@ -3,16 +3,20 @@ const crypto = require('crypto');
 const T = require('./_lib/tickets');
 const store = require('./_lib/store');
 
+// 상담사 비밀번호(COUNSELOR_PASSCODE)와 심사·시연용 비밀번호(DEMO_PASSCODE) 둘 다 받는다.
+// 심사용 비밀번호는 제안서에만 적고, 상담사 비밀번호는 공개하지 않는다.
+function same(a, b) {
+  return a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
 function authed(req) {
-  const want = process.env.COUNSELOR_PASSCODE || '';
   const got = String(req.headers['x-passcode'] || '');
-  if (!want || got.length !== want.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+  if (!got) return false;
+  return [process.env.COUNSELOR_PASSCODE, process.env.DEMO_PASSCODE].filter(Boolean).some(w => same(got, w));
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (!process.env.COUNSELOR_PASSCODE) return res.status(503).json({ error: 'COUNSELOR_PASSCODE not set' });
+  if (!process.env.COUNSELOR_PASSCODE && !process.env.DEMO_PASSCODE) return res.status(503).json({ error: 'COUNSELOR_PASSCODE not set' });
   if (!authed(req)) return res.status(401).json({ error: 'passcode' });
   try {
     if (req.method === 'GET') return res.status(200).json({ persistent: store.persistent, tickets: await T.listTickets(50) });
